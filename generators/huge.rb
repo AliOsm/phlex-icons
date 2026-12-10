@@ -114,7 +114,8 @@ def read_and_convert_icon(icon_file_path)
   icon_file_content = File.read(icon_file_path)
                           .sub('width="24"', '')
                           .sub('height="24"', '')
-                          .gsub(/stroke="#[0-9A-Fa-f]{6}"/, 'stroke="currentColor"')
+                          .gsub(/stroke="(?:#[0-9A-Fa-f]{6}|black)"/, 'stroke="currentColor"')
+                          .gsub(/fill="#141B34"/i, 'fill="currentColor"')
 
   Phlexing::Converter.convert(icon_file_content).sub('svg(', "svg(\n**attrs,")
 end
