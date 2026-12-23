@@ -62,12 +62,12 @@ def create_icon_component(icon_file_name)
     File.join(ICONS_PACK_PATH, component_file_name(icon_file_name)),
     TEMPLATE.result_with_hash(
       icon_name: component_class_name(icon_file_name),
-      filled_icon: read_and_convert_icon(filled_icon_file_path(icon_file_name)),
-      outline_icon: read_and_convert_icon(outline_icon_file_path(icon_file_name))
+      filled_icon: read_and_convert_icon(variant_icon_file_path(icon_file_name, :filled)),
+      outline_icon: read_and_convert_icon(variant_icon_file_path(icon_file_name, :outline))
     )
   )
 
-  VARIANTS.each do |variant|
+  available_variants(icon_file_name).each do |variant|
     File.write(
       File.join(ICONS_PACK_PATH, variant_component_file_name(icon_file_name, variant)),
       VARIANT_TEMPLATE.result_with_hash(
@@ -89,12 +89,13 @@ def read_and_convert_icon(icon_file_path)
   Phlexing::Converter.convert(icon_file_content).sub('svg(', "svg(\n**attrs,")
 end
 
-def filled_icon_file_path(icon_file_name)
-  "generators/#{REPO_NAME}/icons/filled/#{icon_file_name}"
+# Many Tabler icons are outline-only, so don't expose a variant class that can't be rendered.
+def available_variants(icon_file_name)
+  VARIANTS.select { |variant| File.exist?(variant_icon_file_path(icon_file_name, variant)) }
 end
 
-def outline_icon_file_path(icon_file_name)
-  "generators/#{REPO_NAME}/icons/outline/#{icon_file_name}"
+def variant_icon_file_path(icon_file_name, variant)
+  "generators/#{REPO_NAME}/icons/#{variant}/#{icon_file_name}"
 end
 
 main if __FILE__ == $PROGRAM_NAME
